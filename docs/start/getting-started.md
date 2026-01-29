@@ -68,12 +68,14 @@ iwr -useb https://molt.bot/install.ps1 | iex
 Alternative (global install):
 
 ```bash
-npm install -g moltbot@latest
+npm install -g moltbot@beta
 ```
 
 ```bash
-pnpm add -g moltbot@latest
+pnpm add -g moltbot@beta
 ```
+
+> **Note:** Use `@beta` instead of `@latest` until npm `@latest` is updated. The `@latest` tag currently points to an old version (v0.1.0) that lacks the CLI binary.
 
 ## 2) Run the onboarding wizard (and install the service)
 
