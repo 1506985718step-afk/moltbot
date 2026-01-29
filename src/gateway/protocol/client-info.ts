@@ -11,6 +11,12 @@ export const GATEWAY_CLIENT_IDS = {
   TEST: "test",
   FINGERPRINT: "fingerprint",
   PROBE: "moltbot-probe",
+  // Legacy client IDs (clawdbot -> moltbot rename compat)
+  LEGACY_CONTROL_UI: "clawdbot-control-ui",
+  LEGACY_MACOS_APP: "clawdbot-macos",
+  LEGACY_IOS_APP: "clawdbot-ios",
+  LEGACY_ANDROID_APP: "clawdbot-android",
+  LEGACY_PROBE: "clawdbot-probe",
 } as const;
 
 export type GatewayClientId = (typeof GATEWAY_CLIENT_IDS)[keyof typeof GATEWAY_CLIENT_IDS];
