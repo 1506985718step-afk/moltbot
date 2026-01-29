@@ -40,6 +40,32 @@ describe("createMoltbotCodingTools", () => {
       expect(params.required ?? []).not.toContain("file_path");
     });
 
+    it("drops required when the only required param was path", () => {
+      const base: AgentTool = {
+        name: "read",
+        description: "test",
+        parameters: {
+          type: "object",
+          required: ["path"],
+          properties: {
+            path: { type: "string", description: "Path" },
+          },
+        },
+        execute: vi.fn(),
+      };
+
+      const patched = __testing.patchToolSchemaForClaudeCompatibility(base);
+      const params = patched.parameters as {
+        properties?: Record<string, unknown>;
+        required?: string[];
+      };
+
+      expect(params.properties?.file_path).toEqual(params.properties?.path);
+      expect(params.required ?? []).not.toContain("path");
+      expect(params.required ?? []).not.toContain("file_path");
+      expect(params.required ?? []).toHaveLength(0);
+    });
+
     it("normalizes file_path to path and enforces required groups at runtime", async () => {
       const execute = vi.fn(async (_id, args) => args);
       const tool: AgentTool = {
