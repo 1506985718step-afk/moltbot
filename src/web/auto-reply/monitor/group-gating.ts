@@ -2,7 +2,6 @@ import { hasControlCommand } from "../../../auto-reply/command-detection.js";
 import { parseActivationCommand } from "../../../auto-reply/group-activation.js";
 import type { loadConfig } from "../../../config/config.js";
 import { normalizeE164 } from "../../../utils.js";
-import { resolveMentionGating } from "../../../channels/mention-gating.js";
 import type { MentionConfig } from "../mentions.js";
 import { buildMentionConfig, debugMention, resolveOwnerList } from "../mentions.js";
 import type { WebInboundMsg } from "../types.js";
@@ -102,7 +101,6 @@ export function applyGroupGating(params: {
     conversationId: params.conversationId,
   });
 
-  // Check if this message is a reply to the bot
   const selfJid = params.msg.selfJid?.replace(/:\\d+/, "");
   const replySenderJid = params.msg.replyToSenderJid?.replace(/:\\d+/, "");
   const selfE164 = params.msg.selfE164 ? normalizeE164(params.msg.selfE164) : null;
@@ -114,31 +112,17 @@ export function applyGroupGating(params: {
     (selfE164 && replySenderE164 && selfE164 === replySenderE164),
   );
 
-  // Ensure safe default for shouldBypassMention in case it's undefined in some contexts
-  const safeShouldBypassMention =
-    typeof shouldBypassMention !== "undefined" ? shouldBypassMention : false;
-
-  // Determine if we should process based on activation mode
   const shouldProcess = (() => {
     if (activation === "always") return true;
-    if (activation === "never") return safeShouldBypassMention;
-    if (activation === "replies") return isReplyToBot || safeShouldBypassMention;
+    if (activation === "never") return shouldBypassMention;
+    if (activation === "replies") return isReplyToBot || shouldBypassMention;
     if (activation === "mention+replies")
-      return wasMentioned || isReplyToBot || safeShouldBypassMention;
-    // Default to "mention" mode (reply-to-bot counts as implicit mention)
-    return wasMentioned || isReplyToBot || safeShouldBypassMention;
+      return wasMentioned || isReplyToBot || shouldBypassMention;
+    // "mention" mode: reply-to-bot counts as implicit mention
+    return wasMentioned || isReplyToBot || shouldBypassMention;
   })();
 
-  // require mention only in strict 'mention' mode
-  const requireMention = activation === "mention";
-  const mentionGate = resolveMentionGating({
-    requireMention,
-    canDetectMention: true,
-    wasMentioned,
-    implicitMention: isReplyToBot, // treat reply-to-bot as an implicit mention
-    shouldBypassMention: safeShouldBypassMention,
-  });
-  params.msg.wasMentioned = mentionGate.effectiveWasMentioned;
+  params.msg.wasMentioned = wasMentioned || isReplyToBot || shouldBypassMention;
 
   if (!shouldProcess) {
     params.logVerbose(
