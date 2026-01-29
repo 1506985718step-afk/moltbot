@@ -125,8 +125,8 @@ export function applyGroupGating(params: {
     if (activation === "replies") return isReplyToBot || safeShouldBypassMention;
     if (activation === "mention+replies")
       return wasMentioned || isReplyToBot || safeShouldBypassMention;
-    // Default to "mention" mode
-    return wasMentioned || safeShouldBypassMention;
+    // Default to "mention" mode (reply-to-bot counts as implicit mention)
+    return wasMentioned || isReplyToBot || safeShouldBypassMention;
   })();
 
   // require mention only in strict 'mention' mode
