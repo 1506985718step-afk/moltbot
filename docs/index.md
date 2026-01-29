@@ -102,8 +102,9 @@ Runtime requirement: **Node ≥ 22**.
 
 ```bash
 # Recommended: global install (npm/pnpm)
-npm install -g moltbot@latest
-# or: pnpm add -g moltbot@latest
+npm install -g moltbot@beta
+# or: pnpm add -g moltbot@beta
+# Note: Use @beta until npm @latest is updated (see issue #3787)
 
 # Onboard + install the service (launchd/systemd user service)
 moltbot onboard --install-daemon

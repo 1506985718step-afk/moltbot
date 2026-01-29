@@ -813,7 +813,7 @@ moltbot gateway restart
 From git → npm:
 
 ```bash
-npm install -g moltbot@latest
+npm install -g moltbot@beta  # Use @beta until npm @latest is updated
 moltbot doctor
 moltbot gateway restart
 ```
