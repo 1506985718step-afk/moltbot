@@ -3,6 +3,7 @@ summary: "Sign in to GitHub Copilot from Moltbot using the device flow"
 read_when:
   - You want to use GitHub Copilot as a model provider
   - You need the `moltbot models auth login-github-copilot` flow
+  - You already use the GitHub Copilot CLI
 ---
 # Github Copilot
 
@@ -10,9 +11,9 @@ read_when:
 
 GitHub Copilot is GitHub's AI coding assistant. It provides access to Copilot
 models for your GitHub account and plan. Moltbot can use Copilot as a model
-provider in two different ways.
+provider in three different ways.
 
-## Two ways to use Copilot in Moltbot
+## Three ways to use Copilot in Moltbot
 
 ### 1) Built-in GitHub Copilot provider (`github-copilot`)
 
@@ -20,7 +21,29 @@ Use the native device-login flow to obtain a GitHub token, then exchange it for
 Copilot API tokens when Moltbot runs. This is the **default** and simplest path
 because it does not require VS Code.
 
-### 2) Copilot Proxy plugin (`copilot-proxy`)
+### 2) Copilot CLI token (`gho_` tokens)
+
+If you already use the [GitHub Copilot CLI](https://docs.github.com/en/copilot/using-github-copilot/using-github-copilot-in-the-command-line),
+you can use its OAuth token directly. These tokens (prefixed with `gho_`) work
+with the Copilot API without any additional exchange.
+
+```bash
+# Install and authenticate the Copilot CLI
+npm install -g @github/copilot
+copilot auth login
+
+# Get your token from ~/.copilot/config.json and set it
+export COPILOT_GITHUB_TOKEN="gho_your_token_here"
+```
+
+For **enterprise users** whose proxy blocks the individual endpoint, set the
+base URL to your enterprise endpoint:
+
+```bash
+export COPILOT_API_BASE_URL="https://api.business.githubcopilot.com"
+```
+
+### 3) Copilot Proxy plugin (`copilot-proxy`)
 
 Use the **Copilot Proxy** VS Code extension as a local bridge. Moltbot talks to
 the proxy’s `/v1` endpoint and uses the model list you configure there. Choose
